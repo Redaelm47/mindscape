@@ -1,4 +1,4 @@
-# Environnements et caches
+# Environments and caches
 .venv/
 venv/
 __pycache__/
@@ -6,13 +6,12 @@ __pycache__/
 .ipynb_checkpoints/
 .impeccable/
 
-# Code tiers cloné (on l'installe, on ne le versionne pas)
+# Third-party code cloned for local use (installed, not versioned)
 NeuroPlato/
 third_party/
 
-# Données, poids, sorties : jamais dans le dépôt
+# Data, weights, outputs: never in the repository
 data/
-donnees/
 weights/
 checkpoints/
 outputs/
@@ -34,7 +33,7 @@ wandb/
 *.bin
 *.mp4
 
-# Journaux Slurm
+# Slurm logs
 slurm-*.out
 logs/
 

@@ -1,16 +1,16 @@
-# Prompt de démarrage pour Claude sur le cluster
+# Starting prompt for Claude on the cluster
 
-Copie le bloc ci-dessous dans Claude, sur le cluster, une fois le dépôt cloné.
+Paste the block below into Claude Code on the cluster, once the repository is cloned.
 
 ---
 
 ```text
-On travaille sur le projet « Cerveau → Monde » : lire dans l'EEG ce qu'une personne voit, puis générer en direct un monde dans lequel on peut avancer.
+We are working on Mindscape: read what someone sees from their EEG, then generate, live, a world you can walk through.
 
-1. Lis CLAUDE.md, README.md, puis docs/recherche/modeles_cerveau_recents.md et docs/recherche/world_models_recents.md.
-2. Dis-moi en 5 lignes simples ce que tu as compris du projet et de ta mission (étapes A à D de CLAUDE.md).
-3. Regarde ce qu'on a sur le cluster, sans rien lancer de lourd : les partitions et GPU (sinfo), l'espace disque et les quotas là où on mettra les données, et les versions de Python et de CUDA.
-4. Propose-moi un plan pour l'étape A (préparer THINGS-EEG2) : quels fichiers télécharger, combien ça pèse, où les mettre, et comment refaire la préparation de NeuroPlato. Attends mon accord avant de télécharger.
+1. Read CLAUDE.md, README.md, then docs/research/brain_models_2026.md and docs/research/world_models_2026.md.
+2. Tell me in 5 simple lines what you understood of the project and of your mission (steps A to D in CLAUDE.md).
+3. Look at what we have on the cluster, without starting anything heavy: partitions and GPUs (sinfo), free space and quotas where the data will go, Python and CUDA versions.
+4. Propose a plan for step A (preparing THINGS-EEG2): which files to download, how much they weigh, where to put them, and how to reproduce NeuroPlato's preprocessing. Wait for my go-ahead before downloading.
 
-Parle-moi en français, simplement, sans durées, et explique chaque étape comme si je découvrais l'EEG.
+Answer me in French, plainly, without durations, and explain each step as if I were new to EEG.
 ```

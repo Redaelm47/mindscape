@@ -1,101 +1,100 @@
-# CLAUDE.md : projet Cerveau → Monde
+# CLAUDE.md: Mindscape
 
-Tu travailles sur le cluster Slurm de l'école avec Reda, étudiant ingénieur. Ce fichier donne tout le contexte. Lis aussi `README.md` et les notes de `docs/recherche/` avant de commencer.
+You are working on the school's Slurm GPU cluster with Reda, an engineering student. This file gives you the full context. Also read `README.md` and the notes in `docs/research/` before starting.
 
-## Le projet
+## The project
 
-Lire dans l'EEG ce qu'une personne voit, puis générer en direct un monde dans lequel on peut avancer.
+Read what someone sees from their EEG, then generate, live, a world you can walk through.
 
 ```
-EEG → modèle cerveau → « description » de l'image vue (vecteur) → world model → monde généré en direct
+EEG → brain model → description of what the person sees (a vector) → world model → world generated live
 ```
 
-Le point clé : la « description » sert de point de rendez-vous. Les deux moitiés s'entraînent séparément, sans casque :
-- **côté cerveau**, sur des données publiques de gens qui regardent des images (THINGS-EEG2) ;
-- **côté monde**, sur des vidéos ordinaires, en calculant la description à partir des images de la vidéo elle-même.
+The description is the meeting point. Each half is trained on its own, without a headset:
+- **brain side**, on public data of people looking at images (THINGS-EEG2);
+- **world side**, on ordinary videos, with the description computed from the video's own frames.
 
-À la démo, on remplace la description calculée sur l'image par celle qui sort du cerveau. Plus tard : le casque, l'imagination, puis les rêves (personne n'a encore décodé de rêve depuis l'EEG).
+At demo time, the description computed from an image is swapped for the one decoded from the brain. Later: a headset, imagination, then dreams (nobody has decoded a dream from EEG yet).
 
-## Comment parler à Reda
+## How to work with Reda
 
-- En **français**, simplement. Il découvre l'EEG : explique chaque étape avec des mots simples, sans jargon non expliqué.
-- **Jamais de durées** (« 1 semaine », « 3 à 6 semaines »…). Donne l'ordre des étapes et ce qu'on obtient à chaque étape, pas le temps que ça prend.
-- Quand il y a plusieurs options : un **classement court et simple**, chaque option testable seule. Pas de longue liste brute.
-- **Pas de LaTeX** : formules en texte simple ou Unicode.
-- Avant une action lourde ou irréversible (gros téléchargement, job sur beaucoup de GPU, suppression), dis ce que tu vas faire et attends son accord.
+- **Talk to him in French**, plainly. He is new to EEG: explain each step in simple words, with no unexplained jargon. Code, commits and files in this repository stay in English.
+- **Never give durations** ("1 week", "3 to 6 weeks"…). Give the order of the steps and what each step produces, not how long it takes.
+- When there are several options: a **short, simple ranking**, each option testable on its own. No long raw lists.
+- **No LaTeX**: write formulas in plain text or Unicode.
+- Before anything heavy or irreversible (large download, job on many GPUs, deleting data), say what you are about to do and wait for his go-ahead.
 
-## Règles du dépôt
+## Repository rules
 
-- **Ne jamais pousser** de clés, jetons ou secrets, ni de données EEG, de poids de modèles, de checkpoints, d'environnements Python ou de gros fichiers. Le `.gitignore` les exclut déjà : garde-le à jour.
-- Les données et poids vont dans un dossier de travail du cluster (hors dépôt) ; vérifie l'espace disque et les quotas avant de télécharger.
-- Résultats : petits tableaux en Markdown dans `resultats/`, avec la commande exacte, le modèle, la séparation train/test et la date.
+- **Never push** keys, tokens or secrets, nor EEG data, model weights, checkpoints, Python environments or large files. `.gitignore` already excludes them: keep it up to date. This repository is public.
+- Data and weights live in a working directory on the cluster, outside the repository. Check free space and quotas before downloading.
+- Results: small Markdown tables in `results/`, with the exact command, model, train/test split and date.
 
-## Le matériel
+## Hardware
 
-Sur le cluster, Reda peut utiliser **3 H100, 2 L40S, peut-être 2 H200, et des RTX**. Regarde les partitions avec `sinfo`, et lance les gros calculs en jobs `sbatch`, jamais sur le nœud de connexion.
+Available for this project: **3 H100, 2 L40S, maybe 2 H200, and some RTX cards**. Check partitions with `sinfo`, and run heavy work as `sbatch` jobs, never on the login node.
 
-Répartition prévue :
-- **RTX ou L40S** : les modèles cerveau (moins de 400 millions de paramètres).
-- **H100 (+ H200)** : l'entraînement du module qui relie le cerveau à EVOKE.
-- **1 H200** : EVOKE pour la démo (environ 17 images/s, presque en direct ; il faut 5 H200 pour le direct parfait).
+Planned split:
+- **RTX or L40S**: the brain models (all under 400M parameters).
+- **H100 (+ H200)**: training the module that connects the brain to EVOKE.
+- **1 H200**: EVOKE for the demo (about 17 frames/s, close to live; perfect real time takes 5 H200).
 
-## Les choix déjà faits (et pourquoi)
+## Decisions already made (and why)
 
-| Rôle | Choix | Pourquoi | Liens |
+| Role | Choice | Why | Links |
 |---|---|---|---|
-| Modèle cerveau de référence | **NeuroPlato** base (91,7 M, Apache-2.0, déc. 2026) | Spécialisé vision, le meilleur annoncé. Mais **inférence seulement** : le code d'entraînement sortira « après acceptation du papier ». | [GitHub](https://github.com/NeuroPlato/NeuroPlato), [HF](https://huggingface.co/NeuroPlato/neuroplato-base), [papier](https://arxiv.org/abs/2612.24909) |
-| Modèle cerveau qu'on adapte n°1 | **REVE** (équipe BRAIN, IMT Atlantique) | Code complet : pré-entraînement (`src/train.py`) et adaptation (`src/dt.py`, modes `lp`, `ft`, `lp+ft`). Accepte n'importe quelle disposition d'électrodes. Probablement l'équipe de l'école : on peut leur parler. | [GitHub](https://github.com/elouayas/reve_eeg), [HF](https://huggingface.co/brain-bzh/reve-base) |
-| Modèle cerveau qu'on adapte n°2 | **Universal Brain Model** de Meta (code MIT, poids CC BY-NC 4.0, déc. 2026) | 1er sur NeuralBench-EEG. Pendant son pré-entraînement, il a déjà appris à prédire les descriptions DINOv2 des images vues. Pré-entraînement déjà prévu pour Slurm. | [GitHub](https://github.com/facebookresearch/universal-brain), [HF](https://huggingface.co/facebook/universal-brain-base) |
-| Banc de comparaison | **NeuralBench** (Meta, MIT) | Contient déjà la tâche EEG → image (THINGS-EEG2) et sait comparer les modèles figés, avec une sortie greffée, ou réentraînés. | [GitHub](https://github.com/facebookresearch/neuroai/tree/main/neuralbench-repo) |
-| World model | **Alaya-EVOKE / Evoke-Turbo** (14 Md, Apache-2.0, août-sept. 2026) | Meilleure qualité et stabilité sur une heure (WBench-Long). Consigne remplaçable toutes les 1,5 s. Scripts d'entraînement publiés. 384×640 à 24 images/s. | [GitHub](https://github.com/AlayaLab/Evoke), [HF](https://huggingface.co/AlayaLab/Evoke-Turbo) |
-| World model de secours | WorldCrafter (TencentARC, licence académique), ABot-World Iris (5 Md, 1 GPU), Waypoint-1.5 (1,2 Md, 1 GPU) | Plus légers ou moins complets. | voir `docs/recherche/world_models_recents.md` |
+| Reference brain model | **NeuroPlato** base (91.7M, Apache-2.0, Dec 2026) | Built for vision, best reported scores. **Inference only**: training code is due "after paper acceptance". | [GitHub](https://github.com/NeuroPlato/NeuroPlato), [HF](https://huggingface.co/NeuroPlato/neuroplato-base), [paper](https://arxiv.org/abs/2612.24909) |
+| Brain model we adapt, #1 | **REVE** (BRAIN team, IMT Atlantique) | Full code: pretraining (`src/train.py`) and downstream training (`src/dt.py`, modes `lp`, `ft`, `lp+ft`). Accepts any electrode layout. | [GitHub](https://github.com/elouayas/reve_eeg), [HF](https://huggingface.co/brain-bzh/reve-base) |
+| Brain model we adapt, #2 | **Universal Brain Model** by Meta (code MIT, weights CC BY-NC 4.0, Dec 2026) | First on NeuralBench-EEG. Its pretraining already includes predicting DINOv2 features of seen images. Pretraining code already supports Slurm. | [GitHub](https://github.com/facebookresearch/universal-brain), [HF](https://huggingface.co/facebook/universal-brain-base) |
+| Benchmark | **NeuralBench** (Meta, MIT) | Already has the EEG → image task on THINGS-EEG2 and compares frozen, probed and fine-tuned models under one protocol. | [GitHub](https://github.com/facebookresearch/neuroai/tree/main/neuralbench-repo) |
+| World model | **Alaya-EVOKE / Evoke-Turbo** (14B, Apache-2.0, Aug–Sep 2026) | Best quality and stability over an hour on WBench-Long. Prompt can be replaced every 1.5 s. Training scripts released. 384×640 at 24 frames/s. | [GitHub](https://github.com/AlayaLab/Evoke), [HF](https://huggingface.co/AlayaLab/Evoke-Turbo) |
+| Backup world models | WorldCrafter (TencentARC, academic licence), ABot-World Iris (5B, one GPU), Waypoint-1.5 (1.2B, one GPU) | Lighter or less complete. | see `docs/research/world_models_2026.md` |
 
-**Écartés :** HY-World (toutes versions) : la licence exclut l'Union européenne, donc interdit en France. Atlas (World Labs) : payant, poids annoncés « début 2027 ». Un world model entraîné de zéro : moins beau que l'existant, et ce n'est pas la partie nouvelle du projet.
+**Ruled out:** HY-World (all versions): its licence excludes the European Union, so it cannot be used in France. Atlas (World Labs): paid, weights announced for early 2027. A world model trained from scratch: worse-looking than existing ones, and not the new part of the project.
 
-## Ce qui est déjà fait
+## Already done
 
-NeuroPlato a été testé sur le Mac de Reda avec l'exemple fourni (`things-eeg2/sub-01`, 24 images à retrouver parmi 200, hasard = 0,5 %) :
+NeuroPlato was tested on a laptop with the bundled example (`things-eeg2/sub-01`, 24 images to find among 200, chance = 0.5 %):
 
-| Ce que le modèle reçoit | Bonne image 1re | Dans les 5 premières |
+| What the model gets | Right image 1st | Right image in top 5 |
 |---|---|---|
-| 1 seule vue | 25 à 33 % | 58 à 67 % |
-| moyenne de 4 vues | 67 % | 96 % |
-| moyenne de 80 vues | 96 % | 100 % |
-| signaux mélangés (anti-triche) | 0 à 4 % | 0 à 8 % |
+| 1 viewing | 25 to 33 % | 58 to 67 % |
+| average of 4 viewings | 67 % | 96 % |
+| average of 80 viewings | 96 % | 100 % |
+| shuffled signals (control) | 0 to 4 % | 0 to 8 % |
 
-Sa sortie est un vecteur de 1 024 nombres, dans l'espace de l'encodeur d'images OpenCLIP ViT-H/14.
+Its output is a 1,024-number vector in the space of the OpenCLIP ViT-H/14 image encoder. See `results/neuroplato_mac.md`.
 
-## Ta mission maintenant (dans l'ordre)
+## Your mission now (in order)
 
-**A. Préparer THINGS-EEG2 une seule fois pour tout le monde.**
-- Données : [OSF](https://osf.io/3jk45/), 10 personnes, 63 électrodes. Entraînement : 16 540 images vues 4 fois. Test : 200 images vues 80 fois.
-- Préparation de NeuroPlato (papier, section 4.2) : couper les enregistrements bruts de −0,2 à 1,0 s autour de l'apparition de l'image, à 250 Hz ; corriger la ligne de base avant l'image ; garder la fenêtre 0–1 s (250 échantillons) ; puis **blanchir les canaux séparément pour chaque séance**, avec la covariance des échantillons post-image d'entraînement de cette séance, sans les étiquettes. Ce blanchiment fait partie de la méthode : la carte de sujet fournie a `alignment=None`, il faut donc le calculer.
-- Il faut donc aussi les enregistrements d'entraînement, pas seulement ceux du test. Vérifie la place avant de télécharger, et propose à Reda le plan de téléchargement.
+**A. Prepare THINGS-EEG2 once, for every model.**
+- Data: [OSF](https://osf.io/3jk45/), 10 people, 63 electrodes. Training: 16,540 images seen 4 times. Test: 200 images seen 80 times.
+- NeuroPlato's preprocessing (paper, section 4.2): epoch the raw recordings from −0.2 to 1.0 s around image onset at 250 Hz; correct the pre-stimulus baseline; keep the 0–1 s window (250 samples); then **whiten the channels separately for each session**, using the covariance of the post-stimulus training samples of that session, without labels. The whitening is part of the method: the bundled subject card has `alignment=None`, so it must be computed.
+- So the training recordings are needed too, not only the test ones. Check space before downloading, and propose the download plan to Reda first.
 
-**B. Test complet de NeuroPlato.** Les 200 images × les 10 personnes, à 1, 4 et 80 vues, plus le contrôle anti-triche. Compare aux chiffres annoncés (96,3 % à 80 vues, 34,0 % à 1 vue, 25,9 % sur une personne jamais vue).
+**B. Full NeuroPlato test.** All 200 images × all 10 people, at 1, 4 and 80 viewings, plus the shuffled control. Compare with the reported numbers (96.3 % at 80 viewings, 34.0 % at 1 viewing, 25.9 % for people never seen in training).
 
-**C. Adapter REVE et Meta (UBM) sur la même tâche, avec la même séparation train/test.**
-- Le plus simple d'abord : modèle figé + petite sortie greffée (« attentive pooling » puis projection), entraînée avec une perte contrastive vers la description des images.
-- Ensuite : réentraîner les dernières couches ou ajouter des LoRA.
-- Enfin, si c'est utile : réentraînement complet.
-- Cible : l'espace OpenCLIP ViT-H/14 (le même que NeuroPlato, pratique pour la suite), et DINOv2-large si NeuralBench le fait déjà.
-- Exemple Meta : `pip install neuralbench`, puis `neuralbench eeg lite -m universal_brain_eeg -w frozen_no-agg_attentive lpft_no-agg_attentive`.
+**C. Adapt REVE and Meta UBM to the same task, with the same train/test split.**
+- Simplest first: frozen backbone + a small output head (attentive pooling, then a projection), trained with a contrastive loss towards the image descriptions.
+- Then: retrain the last blocks, or add LoRA adapters.
+- Finally, if useful: full fine-tuning.
+- Target: the OpenCLIP ViT-H/14 space (the same as NeuroPlato, convenient for what comes next), plus DINOv2-large if NeuralBench already does it.
+- Meta example: `pip install neuralbench`, then `neuralbench eeg lite -m universal_brain_eeg -w frozen_no-agg_attentive lpft_no-agg_attentive`.
 
-**D. Tableau final.** Modèle | bonne image 1re à 1 vue | dans les 5 premières | personne jamais vue | contrôle anti-triche. On garde le meilleur **parmi ceux qu'on peut modifier** (REVE ou Meta) pour la suite, et NeuroPlato reste le score à battre.
+**D. Final table.** Model | right image 1st at 1 viewing | in top 5 | person never seen | shuffled control. Keep the best **of the models we can modify** (REVE or Meta) for what follows; NeuroPlato stays the score to beat.
 
-**Ensuite (ne commence pas sans l'accord de Reda) :** faire tourner Evoke-Turbo tel quel sur une H200, puis le brancher au cerveau par le texte, puis entraîner un petit module (démarré à zéro, comme la branche caméra de WorldCrafter) qui lui donne directement la description.
+**Then (do not start without Reda's go-ahead):** run Evoke-Turbo as is on one H200, then drive it from the brain through its text prompt, then train a small module (zero-initialised, like WorldCrafter's camera branch) that feeds it the description directly.
 
-## Règles de rigueur (toujours)
+## Rigour rules (always)
 
-1. **Contrôle anti-triche à chaque test** : on associe les signaux aux mauvaises images, et le score doit retomber au hasard. Sinon, il y a une fuite ou un bug. (Précédent connu : un jeu de données EEG de 2017 où les modèles reconnaissaient le moment d'enregistrement, pas l'image.)
-2. **Même séparation train/test pour tous les modèles**, et on ne regarde jamais le test pour régler quoi que ce soit.
-3. **Le score à 1 vue est le vrai score** du projet (en direct, on ne voit qu'une fois). Les scores à 80 vues servent seulement de vérification.
-4. Pour chaque chiffre, dis d'où il vient : mesuré par nous, ou annoncé par les auteurs.
-5. Licences : vérifie le fichier de licence avant d'utiliser un nouveau modèle (les licences Tencent excluent souvent l'UE).
+1. **Shuffled control on every test**: pair the signals with the wrong images; the score must fall back to chance. Otherwise there is a leak or a bug. (Known precedent: a 2017 EEG dataset where models recognised the recording time, not the image.)
+2. **Same train/test split for every model**, and never look at the test set to tune anything.
+3. **The single-viewing score is the real score** of the project (live, you only see once). 80-viewing scores are only a sanity check.
+4. For every number, say where it comes from: measured by us, or reported by the authors.
+5. Licences: read the licence file before using a new model (Tencent licences often exclude the EU).
 
-## Les notes de recherche
+## Research notes
 
-- `docs/recherche/modeles_cerveau_recents.md` : modèles cerveau, scores publiés, Meta, rêves, casques.
-- `docs/recherche/world_models_recents.md` : comparaison des world models de fin 2026, licences, comment brancher une description.
-- `docs/recherche/` (autres fichiers) : Tesla Reality View, World Labs Atlas, world models de conduite et temps réel, faisabilité.
-- `docs/rapport-world-models-temps-reel.md` : le rapport de départ (Tesla Reality View et équivalents open source).
+- `docs/research/brain_models_2026.md`: brain models, published scores, Meta, dreams, headsets.
+- `docs/research/world_models_2026.md`: late-2026 world models compared, licences, how to plug in a description.
+- Other files in `docs/research/`: Tesla Reality View, World Labs Atlas, driving and real-time world models, feasibility. They come from the project's first idea (a Reality View for cars) and remain useful background.
