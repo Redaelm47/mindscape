@@ -1,0 +1,44 @@
+# Environnements et caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.impeccable/
+
+# Code tiers cloné (on l'installe, on ne le versionne pas)
+NeuroPlato/
+third_party/
+
+# Données, poids, sorties : jamais dans le dépôt
+data/
+donnees/
+weights/
+checkpoints/
+outputs/
+runs/
+wandb/
+*.npy
+*.npz
+*.fif
+*.edf
+*.bdf
+*.vhdr
+*.eeg
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.mp4
+
+# Journaux Slurm
+slurm-*.out
+logs/
+
+# Secrets
+.env
+*.key
+*token*
